@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIWA Wallet Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <div class="logo-icon">G</div>
+                    <div class="logo-text">
+                        <h1>GIWA Dashboard</h1>
+                        <span class="subtitle">30 Wallet Farm Monitor</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-badge" id="rpcStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking...</span>
+                </div>
+                <button class="refresh-btn" onclick="refreshData()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+            <div class="card total-balance">
+                <div class="card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M16 8h-6a2 2 0 100 4h4a2 2 0 110 4H8"></path>
+                        <path d="M12 18V6"></path>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="card-label">Total Balance</span>
+                    <span class="card-value" id="totalBalance">--</span>
+                    <span class="card-unit">ETH</span>
+                </div>
+            </div>
+            <div class="card active-wallets">
+                <div class="card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="card-label">Active Wallets</span>
+                    <span class="card-value" id="activeWallets">--</span>
+                    <span class="card-unit">/ 30</span>
+                </div>
+            </div>
+            <div class="card chain-info">
+                <div class="card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="card-label">Chain ID</span>
+                    <span class="card-value" id="chainId">--</span>
+                    <span class="card-unit">GIWA Testnet</span>
+                </div>
+            </div>
+            <div class="card contract">
+                <div class="card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="card-label">Contract</span>
+                    <span class="card-value" id="contractStatus">--</span>
+                    <span class="card-unit">Deployed</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Bar -->
+        <section class="progress-section">
+            <div class="progress-header">
+                <span class="progress-label">Wallet Funding Progress</span>
+                <span class="progress-value" id="fundingProgress">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <!-- Wallets Table -->
+        <section class="table-section">
+            <div class="table-header">
+                <h2>Wallet Details</h2>
+                <div class="table-actions">
+                    <div class="search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                        </svg>
+                        <input type="text" placeholder="Search wallet..." id="searchInput" onkeyup="filterWallets()">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="tab active" onclick="filterStatus('all')">All</button>
+                        <button class="tab" onclick="filterStatus('active')">Active</button>
+                        <button class="tab" onclick="filterStatus('empty')">Empty</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="wallets-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Address</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="walletsTableBody">
+                        <tr class="loading-row">
+                            <td colspan="6">
+                                <div class="loading">
+                                    <div class="spinner"></div>
+                                    <span>Loading wallets...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>GIWA Testnet Farm Dashboard</span>
+            <span class="last-update">Last update: <span id="lastUpdate">--</span></span>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
